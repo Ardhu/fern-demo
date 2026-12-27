@@ -633,6 +633,11 @@
           This web demo runs 100% inside your browser using Fern’s real verified EU safety dataset, living otter animation, and Full-Screen Breathe sanctuary.
           The Android APK adds the <strong>on-device 3B Ministral LLM</strong> and direct <strong>Galileo / GPS / GLONASS / BeiDou</strong> satellite positioning.
         </p>
+        <div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--hairline);">
+          <div id="supportTitle" style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">Support Fern (Optional)</div>
+          <p id="supportBody" style="margin:0 0 10px;font-size:11.5px;line-height:1.45;color:var(--text-muted);">Fern stays 100% free with no ads or paywalls. An optional tip helps cover development costs and time.</p>
+          <a id="supportBtn" href="https://github.com/sponsors/Ardhu" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--sage-dim);color:var(--sage);font-size:13px;font-weight:600;text-decoration:none;">Leave a tip</a>
+        </div>
       </div>
     </div>
 
@@ -675,6 +680,15 @@
     it: { title: 'Compagno', otter: ['Lontra', 'Fern, la lontra calma'], fairy: ['Fata', 'Fata del bosco con ali leggere'], unicorn: ['Unicorno', 'Dolce unicorno per bimbi'], aura: ['Aura', 'Luce di respiro senza figura'] },
     pl: { title: 'Towarzysz', otter: ['Wydra', 'Fern, spokojna wydra'], fairy: ['Wróżka', 'Leśna wróżka ze skrzydłami'], unicorn: ['Jednorożec', 'Miły jednorożec dla dzieci'], aura: ['Aura', 'Spokojne światło bez postaci'] },
     nl: { title: 'Metgezel', otter: ['Otter', 'Fern, de rustige otter'], fairy: ['Fee', 'Bosfee met zachte vleugels'], unicorn: ['Eenhoorn', 'Lieve eenhoorn voor kinderen'], aura: ['Aura', 'Zacht ademlicht zonder figuur'] },
+  };
+  const SUPPORT_COPY = {
+    en: ['Support Fern (Optional)', 'Fern stays 100% free with no ads or paywalls. An optional tip helps cover development costs and time.', 'Leave a tip'],
+    de: ['Fern unterstützen (freiwillig)', 'Fern bleibt 100 % kostenlos ohne Werbung oder Bezahlschranke. Ein freiwilliges Trinkgeld hilft bei Entwicklungskosten und Zeit.', 'Trinkgeld geben'],
+    fr: ['Soutenir Fern (facultatif)', 'Fern reste 100 % gratuit, sans pub ni abonnement. Un pourboire facultatif aide à couvrir les coûts et le temps de développement.', 'Laisser un pourboire'],
+    es: ['Apoyar a Fern (opcional)', 'Fern sigue siendo 100 % gratis, sin anuncios ni muros de pago. Una propina opcional ayuda a cubrir los costes y el tiempo de desarrollo.', 'Dejar una propina'],
+    it: ['Sostieni Fern (facoltativo)', 'Fern resta 100% gratuito, senza pubblicità né abbonamenti. Una mancia facoltativa aiuta a coprire i costi e il tempo di sviluppo.', 'Lascia una mancia'],
+    pl: ['Wesprzyj Fern (dobrowolnie)', 'Fern pozostaje w 100% darmowy, bez reklam i opłat. Dobrowolny napiwek pomaga pokryć koszty i czas rozwoju.', 'Zostaw napiwek'],
+    nl: ['Steun Fern (vrijwillig)', 'Fern blijft 100% gratis zonder reclame of betaalmuur. Een vrijwillige fooi helpt de ontwikkelkosten en tijd te dekken.', 'Geef een fooi'],
   };
   const COMPANION_IDS = ['otter', 'fairy', 'unicorn', 'aura'];
 
@@ -1337,6 +1351,10 @@
     document.getElementById('kv112Lbl').textContent = t.kv112Lbl;
     document.getElementById('kv112Val').textContent = t.kv112Val;
     document.getElementById('infoNote').textContent = t.infoNote;
+    const sc = SUPPORT_COPY[currentLang] || SUPPORT_COPY.en;
+    document.getElementById('supportTitle').textContent = sc[0];
+    document.getElementById('supportBody').textContent = sc[1];
+    document.getElementById('supportBtn').textContent = sc[2];
     document.getElementById('langSheetTitle').textContent = t.langTitle;
     document.getElementById('langCloseBtn').textContent = t.close;
     const cl = COMPANION_LABELS[currentLang] || COMPANION_LABELS.en;

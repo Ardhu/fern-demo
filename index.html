@@ -1109,6 +1109,7 @@
     },
   };
   let chatHistory = [];
+  let lastGuide = null;
   let whisperSeq = 0;
   let whisperTimer = null;
   let lastTapAt = 0;
@@ -1234,21 +1235,82 @@
     return foldText(text).split(' ').filter(w => w.length >= 2 && !STOPWORDS.has(w));
   }
 
+  const BANTER_COPY = {
+    en: {
+      bored: 'Never bored offline! Want a calm breathing pause, a cozy chat, or a quick check on your 72h basics?',
+      compliment: 'Aww, thank you! You are pretty wonderful yourself — staying calm and prepared.',
+      cold: 'Wrap up in dry layers and pick the smallest sunlit interior room. Never burn charcoal or run a generator indoors.',
+      hungry: 'Grab something simple and keep a sip of water nearby. In an outage, eat chilled fridge food first before shelf-stable supplies.',
+      followPrefix: 'About that: ',
+    },
+    de: {
+      bored: 'Offline wird mir nie langweilig! Lust auf eine kurze Atemübung, ein ruhiges Gespräch oder deine 72h-Vorsorge?',
+      compliment: 'Oh, danke dir! Du bist auch richtig klasse — ruhig und gut vorbereitet.',
+      cold: 'Zieh trockene Schichten an und nutze den kleinsten Raum als Wärmeraum. Niemals Holzkohle oder Notstromaggregate drinnen nutzen!',
+      hungry: 'Nimm dir erst etwas Einfaches und ein Glas Wasser. Bei Stromausfall zuerst gekühlte Vorräte aufbrauchen.',
+      followPrefix: 'Dazu noch: ',
+    },
+    fr: {
+      bored: 'Jamais d’ennui hors ligne ! Une pause respiration, un mot tranquille, ou on vérifie le kit 72h ?',
+      compliment: 'Oh merci ! Tu es super aussi — calme et bien préparé.',
+      cold: 'Mets des couches sèches et choisis la plus petite pièce. N’utilise jamais de barbecue ou générateur à l’intérieur.',
+      hungry: 'Prends quelque chose de simple avec un peu d’eau. En panne, mange d’abord les aliments du frigo.',
+      followPrefix: 'À ce sujet : ',
+    },
+    es: {
+      bored: '¡Nunca me aburro sin conexión! ¿Una pausa para respirar, charlar o revisar el kit de 72h?',
+      compliment: '¡Gracias! Tú también eres genial — tranquilo y bien preparado.',
+      cold: 'Usa capas secas y elige la habitación interior más pequeña. Nunca uses carbón ni generadores dentro de casa.',
+      hungry: 'Come algo sencillo con un sorbo de agua. En un apagón, consume primero lo del frigorífico.',
+      followPrefix: 'Sobre eso: ',
+    },
+    it: {
+      bored: 'Non mi annoio mai offline! Un respiro calmo, due chiacchiere o il kit 72h?',
+      compliment: 'Oh grazie! Anche tu sei fantastico — calmo e preparato.',
+      cold: 'Indossa strati asciutti e scegli la stanza interna più piccola. Mai barbecue o generatori al chiuso.',
+      hungry: 'Prendi qualcosa di semplice con dell’acqua. Senza luce, consuma prima i cibi del frigo.',
+      followPrefix: 'A proposito: ',
+    },
+    pl: {
+      bored: 'Offline nigdy się nie nudzę! Chwila oddechu, rozmowa czy szybki przegląd zestawu 72h?',
+      compliment: 'Dziękuję! Ty też jesteś świetny — spokojny i dobrze przygotowany.',
+      cold: 'Ubierz się warstwowo i wybierz najmniejszy pokój. Nigdy nie używaj grilla ani agregatu w środku.',
+      hungry: 'Zjedz coś prostego i napij się wody. Przy braku prądu najpierw zużyj jedzenie z lodówki.',
+      followPrefix: 'W tym temacie: ',
+    },
+    nl: {
+      bored: 'Offline verveel ik me nooit! Een korte ademoefening, even kletsen of je 72u-pakket checken?',
+      compliment: 'Wat lief, dank je! Jij doet het ook super — rustig en goed voorbereid.',
+      cold: 'Trek droge laagjes aan en kies de kleinste binnenruimte. Gebruik nooit houtskool of een generator binnen.',
+      hungry: 'Neem iets simpels met wat water. Eet bij stroomuitval eerst de spullen uit de koelkast op.',
+      followPrefix: 'Daarover: ',
+    },
+  };
+  const FOLLOW_UP_RE = /^(why|how long|and after|and then|tell me more|what else|can i open it|is it safe|warum|wie lange|und danach|und dann|darf ich|erzahl mehr|pourquoi|combien de temps|et apres|porque|cuanto tiempo|y despues|perche|quanto tempo|e dopo|dlaczego|jak dlugo|a potem|waarom|hoe lang|en daarna|vertel meer)\??$/i;
+
   function matchSmallTalk(raw) {
     const f = foldText(raw);
     const t = s().chat;
     const wt = w();
+    const b = BANTER_COPY[currentLang] || BANTER_COPY.en;
     if (/^(hi|hello|hey|hallo|moin|servus|bonjour|salut|hola|buenas|ciao|salve|czesc|hej|hoi|goedendag)(\s+fern)?$/.test(f)) return t.hi;
     if (/(how are you|how r u|wie geht|ca va|comment vas|como estas|come stai|jak sie masz|hoe gaat)/.test(f)) return t.how;
     if (/(who are you|what is your name|your name|wer bist du|wie heisst du|qui es tu|quien eres|chi sei|kim jestes|wie ben je)/.test(f)) return t.who;
     if (/(what can you do|what do you do|was kannst du|que peux tu|que puedes hacer|cosa puoi fare|co umiesz|co potrafisz|wat kan je)/.test(f)) return t.what;
     if (/^(thanks|thank you|thx|danke|vielen dank|merci|gracias|grazie|dzieki|dziekuje|bedankt|dank je)/.test(f)) return t.thanks;
     if (/^(help|hilfe|aide|ayuda|aiuto|pomoc|pomocy|hulp)$/.test(f)) return t.help;
+    if (/(bored|langweilig|m ennuie|aburrido|annoiato|nudze|verveeld)/.test(f)) return b.bored;
+    if (/(you re cute|you are cute|so cute|sweet|good otter|du bist suss|lieb|mignon|lindo|carino|slodki|schattig|lief)/.test(f)) return b.compliment;
+    if (/(freezing|so cold|im cold|mir ist kalt|j ai froid|tengo frio|ho freddo|zimno mi|ik heb het koud)/.test(f)) return b.cold;
+    if (/(hungry|hunger|faim|hambre|fame|glodny|honger)/.test(f)) return b.hungry;
     if (/(tired|exhausted|lonely|sad|rough day|bad day|muede|erschoepft|traurig|fatigue|triste|cansado|stanco|zmeczony|smutny|moe|verdrietig)/.test(f)) return wt.tired;
     if (/(awesome|great|happy|wonderful|good news|super|toll|prima|feliz|felice|blij|fijn)/.test(f)) return wt.happy;
+    if (BREATHE_RE.test(f) && !findBestGuide(raw, currentLang)) return wt.followBreath;
     if (chatHistory.length > 0 && /^(yes|yeah|yep|sure|ok|okay|ja|gerne|klar|oui|si|tak|jasne|graag|tell me more|what else|erzahl mehr|vertel meer)$/.test(f)) {
       const prev = chatHistory[chatHistory.length - 1] || '';
-      return BREATHE_RE.test(foldText(prev)) ? wt.followBreath : wt.followMore;
+      if (BREATHE_RE.test(foldText(prev))) return wt.followBreath;
+      if (lastGuide) return b.followPrefix + lastGuide.a;
+      return wt.followMore;
     }
     return null;
   }
@@ -1619,9 +1681,13 @@
     });
 
     setTimeout(() => {
-      const match = findBestGuide(q, currentLang);
+      let match = findBestGuide(q, currentLang);
+      if (!match && lastGuide && (FOLLOW_UP_RE.test(folded) || q.split(/\s+/).length <= 4)) {
+        match = findBestGuide(lastGuide.q + ' ' + q, currentLang) || lastGuide;
+      }
       thinkingCard.remove();
       if (match) {
+        lastGuide = match;
         avatarMode = 'done';
         doneUntil = animTime + 2.2;
         chatHistory.push(q, match.a);

@@ -1392,41 +1392,49 @@
     if (!ctx) return;
     const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5, minDim = Math.min(w, h);
     ctx.clearRect(0, 0, w, h);
-    const speed = mode === 'think' ? 2.1 : mode === 'done' ? 1.45 : 1.0;
-    const tapPulse = animTime < tapUntil ? Math.sin(((tapUntil - animTime) / 1.1) * Math.PI) * 0.06 : 0;
-    const outerR = minDim * (0.43 + fill * 0.09 + tapPulse);
+    const speed = mode === 'think' ? 2.15 : mode === 'done' ? 1.55 : mode === 'breathe' ? 0.95 : 1.0;
+    const tapPulse = animTime < tapUntil ? Math.sin(((tapUntil - animTime) / 1.1) * Math.PI) * 0.08 : 0;
+    const isBreathe = mode === 'breathe';
+    const outerR = minDim * Math.min(0.50, 0.28 + fill * 0.21 + tapPulse);
     const gOuter = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR);
-    gOuter.addColorStop(0, 'rgba(150,204,163,' + (0.24 + fill * 0.14).toFixed(3) + ')');
-    gOuter.addColorStop(0.55, 'rgba(178,207,196,' + (0.10 + fill * 0.06).toFixed(3) + ')');
+    gOuter.addColorStop(0, 'rgba(150,204,163,' + (0.26 + fill * 0.20).toFixed(3) + ')');
+    gOuter.addColorStop(0.55, 'rgba(178,207,196,' + (0.12 + fill * 0.10).toFixed(3) + ')');
     gOuter.addColorStop(1, 'rgba(150,204,163,0)');
     ctx.fillStyle = gOuter;
     ctx.beginPath(); ctx.arc(cx, cy, outerR, 0, Math.PI * 2); ctx.fill();
 
-    for (let layer = 0; layer < 3; layer++) {
-      const baseR = minDim * ((0.27 - layer * 0.048) + fill * (0.068 - layer * 0.012) + tapPulse * 0.8);
-      const amp = minDim * (0.016 - layer * 0.002);
-      const ph = animTime * (0.72 + layer * 0.31) * speed + layer * 1.4;
+    if (isBreathe) {
+      ctx.strokeStyle = 'rgba(150,204,163,' + (0.26 + fill * 0.28).toFixed(3) + ')';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, minDim * (0.16 + fill * 0.28), 0, Math.PI * 2); ctx.stroke();
+    }
+
+    for (let layer = 0; layer < 4; layer++) {
+      const baseNorm = isBreathe ? (0.18 - layer * 0.028) + fill * (0.21 - layer * 0.032) : (0.27 - layer * 0.038) + fill * (0.10 - layer * 0.016);
+      const baseR = minDim * Math.max(0.06, Math.min(0.46, baseNorm + tapPulse * 0.85));
+      const amp = minDim * (0.020 - layer * 0.0025);
+      const ph = animTime * (0.75 + layer * 0.28) * speed + layer * 1.25;
       ctx.beginPath();
       for (let i = 0; i <= 64; i++) {
         const th = (i / 64) * Math.PI * 2;
-        const wob = Math.sin(th * (3 + layer) + ph) * 0.65 + Math.cos(th * (5 - layer) - ph * 0.85) * 0.35;
+        const wob = Math.sin(th * (3 + layer) + ph) * 0.65 + Math.cos(th * (5 - (layer % 3)) - ph * 0.85) * 0.35;
         const r = baseR + wob * amp;
         const px = cx + Math.cos(th) * r, py = cy + Math.sin(th) * r;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.closePath();
-      const alpha = layer === 0 ? 0.16 + fill * 0.10 : layer === 1 ? 0.24 + fill * 0.14 : 0.42 + fill * 0.18;
-      const c = layer === 0 ? '178,207,196' : layer === 1 ? '150,204,163' : '242,240,234';
+      const alpha = layer === 0 ? 0.14 + fill * 0.12 : layer === 1 ? 0.22 + fill * 0.15 : layer === 2 ? 0.34 + fill * 0.18 : 0.50 + fill * 0.20;
+      const c = layer === 0 ? '178,207,196' : layer < 3 ? '150,204,163' : '242,240,234';
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR * 1.25);
       g.addColorStop(0, 'rgba(' + c + ',' + alpha.toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(40,67,51,' + (alpha * 0.52).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(35,59,45,' + (alpha * 0.45).toFixed(3) + ')');
       ctx.fillStyle = g;
       ctx.fill();
     }
-    const coreR = minDim * (0.12 + fill * 0.035 + tapPulse * 0.5);
+    const coreR = minDim * (0.095 + fill * 0.085 + tapPulse * 0.6);
     const gc = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-    gc.addColorStop(0, 'rgba(242,240,234,' + (0.85 + fill * 0.12).toFixed(3) + ')');
-    gc.addColorStop(0.55, 'rgba(150,204,163,0.55)');
+    gc.addColorStop(0, 'rgba(242,240,234,' + (0.88 + fill * 0.10).toFixed(3) + ')');
+    gc.addColorStop(0.55, 'rgba(150,204,163,0.65)');
     gc.addColorStop(1, 'rgba(150,204,163,0)');
     ctx.fillStyle = gc;
     ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
@@ -1675,20 +1683,20 @@
           breatheFern.dataset.frame = bKey;
         }
         breatheFern.style.transform =
-          'scale(' + (1 + fill * 0.105).toFixed(4) + ', ' + (1 + fill * 0.088).toFixed(4) + ') rotate(' + (swayDeg * 0.6).toFixed(2) + 'deg)';
+          'scale(' + (1 + fill * 0.165).toFixed(4) + ', ' + (1 + fill * 0.135).toFixed(4) + ') rotate(' + (swayDeg * 1.4 - fill * 2.2).toFixed(2) + 'deg)';
       } else {
         breatheFern.style.transform =
-          'scale(' + (1 + fill * 0.105).toFixed(4) + ', ' + (1 + fill * 0.088).toFixed(4) + ') rotate(' + (swayDeg * 0.8).toFixed(2) + 'deg)';
+          'scale(' + (1 + fill * 0.175).toFixed(4) + ', ' + (1 + fill * 0.140).toFixed(4) + ') rotate(' + (swayDeg * 1.6 - fill * 2.4).toFixed(2) + 'deg)';
       }
-      sanctuaryAurora.style.transform = 'scale(' + (0.94 + fill * 0.18).toFixed(4) + ')';
-      sanctuaryAurora.style.opacity = (0.55 + fill * 0.45).toFixed(3);
+      sanctuaryAurora.style.transform = 'scale(' + (0.88 + fill * 0.28).toFixed(4) + ')';
+      sanctuaryAurora.style.opacity = (0.48 + fill * 0.52).toFixed(3);
     } else if (currentCompanion === 'aura') {
-      drawAura(inChat ? chatAura : homeAura, bFill * 0.55, avatarMode);
+      drawAura(inChat ? chatAura : homeAura, bFill * 0.72, avatarMode);
     } else if (currentCompanion !== 'otter') {
       const tapBoost = animTime < tapUntil ? Math.sin(((tapUntil - animTime) / 1.1) * Math.PI) : 0;
       const activeImg = inChat ? chatFern : homeFern;
       activeImg.style.transform =
-        'scale(' + (1 + bFill * 0.048 + tapBoost * 0.035).toFixed(4) + ', ' + (1 + bFill * 0.036 + tapBoost * 0.028).toFixed(4) + ') rotate(' + (swayDeg + tapBoost * 3.2).toFixed(2) + 'deg)';
+        'scale(' + (1 + bFill * 0.082 + tapBoost * 0.048).toFixed(4) + ', ' + (1 + bFill * 0.062 + tapBoost * 0.036).toFixed(4) + ') rotate(' + (swayDeg * 1.7 + tapBoost * 4.5).toFixed(2) + 'deg)';
     } else {
       let frameKey = avatarMode === 'done' ? 'idle_happy' : 'idle_center';
       if (animTime < tapUntil) {
